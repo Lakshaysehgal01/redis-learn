@@ -1,0 +1,36 @@
+import { createClient } from "redis";
+const client = createClient();
+async function processSubmission(submission: string) {
+  const { p_id, code, language } = JSON.parse(submission);
+
+  console.log(`Processing submission for problemId ${p_id}...`);
+  console.log(`Code: ${code}`);
+  console.log(`Language: ${language}`);
+  // Here you would add your actual processing logic
+
+  // Simulate processing delay
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  console.log(`Finished processing submission for p_id ${p_id}.`);
+  console.log("\n");
+}
+
+async function startWorker() {
+  try {
+    await client.connect();
+    console.log("Worker connected to redis");
+    while (true) {
+      try {
+        const submission = await client.brPop("submission", 0);
+        await processSubmission(submission.element);
+      } catch (error) {
+        console.error("Error processing submission:", error);
+        // Implement your error handling logic here. For example, you might want to push
+        // the submission back onto the queue or log the error to a file.
+      }
+    }
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+startWorker();
